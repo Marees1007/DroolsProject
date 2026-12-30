@@ -1,0 +1,51 @@
+package rules
+
+import com.insurance.model.Customer;
+import com.insurance.model.Policy;
+
+rule "Reject Under age Customer"
+
+when
+    $customer : Customer(age < 18)
+then
+    $customer.setEligible(false);
+    $customer.setPremium(0);
+    $customer.setDecisionMessage("Customer is below 18 years");
+    update($customer);
+
+    System.out.println("Under age customer rejected");
+end
+
+rule "Calculate Standard Premium"
+
+when
+    $customer : Customer(age >= 18 && age <= 40)
+    $policy : Policy()
+then
+    double premium = $policy.getSumInsured() * 0.02;
+
+    $customer.setEligible(true);
+    $customer.setPremium(premium);
+    $customer.setDecisionMessage("Customer eligible for insurance");
+
+    update($customer);
+
+    System.out.println("Standard premium calculated");
+end
+
+rule "Calculate Premium With Age Loading"
+
+when
+    $customer : Customer(age > 40)
+    $policy : Policy()
+then
+    double premium = $policy.getSumInsured() * 0.022;
+
+    $customer.setEligible(true);
+    $customer.setPremium(premium);
+    $customer.setDecisionMessage("Eligible with age-based premium loading");
+
+    update($customer);
+
+    System.out.println("Premium with age loading calculated");
+end
